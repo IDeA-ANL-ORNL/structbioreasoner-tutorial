@@ -1,0 +1,47 @@
+# StructBioReasoner Tutorial - Requirements
+# ==========================================
+
+# Core dependencies
+numpy>=1.21.0
+python-dotenv>=0.19.0
+requests>=2.25.0
+
+# LLM Backends (install at least one)
+# ------------------------------------
+# OpenAI (GPT-4, GPT-4o)
+openai>=1.0.0
+
+# Google Gemini
+google-generativeai>=0.3.0
+
+# For vLLM backend, the openai package is used with custom base_url
+# vLLM itself is installed separately: pip install vllm
+
+# For Ollama, only requests is needed (included above)
+# Optionally: pip install ollama
+
+# Bioinformatics tools
+# --------------------
+biopython>=1.79
+
+# Visualization
+matplotlib>=3.5.0
+seaborn>=0.11.0
+pandas>=1.3.0
+
+# Molecular Dynamics (optional)
+# -----------------------------
+# Uncomment if you want to run MD simulations:
+# openmm>=7.7.0
+# mdtraj>=1.9.0
+
+# MCP Server (optional)
+# ---------------------
+# For running the bioinformatics MCP server
+# mcp>=0.1.0
+
+# Development (optional)
+# ----------------------
+# pytest>=7.0.0
+# black>=22.0.0
+# flake8>=4.0.0

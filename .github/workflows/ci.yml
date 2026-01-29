@@ -1,0 +1,70 @@
+# GitHub Actions CI Workflow for StructBioReasoner Tutorial
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.9', '3.10', '3.11']
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest flake8
+
+    - name: Lint with flake8
+      run: |
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
+
+    - name: Check imports
+      run: |
+        python -c "from scripts.llm_backends import get_llm_client, list_available_providers"
+        python -c "from scripts.bioinformatics_mcp_server import BioinformaticsMCP"
+
+    - name: Test MOCK examples run
+      run: |
+        python examples/ubiquitin_thermostability_MOCK.py
+        python examples/nanobody_spike_rbd_MOCK.py
+
+    - name: Test LLM backends module
+      run: |
+        python scripts/llm_backends.py --list
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check documentation files exist
+      run: |
+        test -f docs/INSTALLATION_GUIDE.md
+        test -f docs/LLM_BACKEND_SETUP.md
+        test -f docs/PRESENTERS_GUIDE.md
+        test -f docs/QUICK_REFERENCE.md
+
+    - name: Check README links
+      run: |
+        # Simple check that linked files exist
+        grep -o '\[.*\](docs/[^)]*\.md)' README.md | while read -r link; do
+          file=$(echo "$link" | sed 's/.*(\(.*\))/\1/')
+          test -f "$file" || echo "Missing: $file"
+        done
